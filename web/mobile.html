@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko" class="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffff0">
+  <title>건축물 의심 지점 MAP (모바일)</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code&family=Gaegu&family=Gowun+Dodum&family=Nunito:wght@400;600&family=Patrick+Hand&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <header class="header">
+    <h1>건축물 의심 지점 MAP</h1>
+    <span id="mock-badge" class="status status-warning" hidden>목업 데이터</span>
+  </header>
+
+  <main class="layout">
+    <div class="map-wrap">
+      <div id="map" aria-label="지도"></div>
+    </div>
+
+    <div class="sheet">
+      <section class="sidebar" aria-label="의심 지점 목록">
+        <div class="sidebar-head">
+          <div class="filters" role="group" aria-label="유형 필터">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip" data-filter="new_building" aria-pressed="false">신축 의심</button>
+            <button type="button" class="chip" data-filter="expansion" aria-pressed="false">증축 의심</button>
+          </div>
+          <p class="helper">의심 지점 <span id="count"></span> · 점수가 높은 순서</p>
+        </div>
+        <p id="message" class="message" role="status">데이터를 불러오는 중이에요.</p>
+        <ul id="list" class="list"></ul>
+      </section>
+
+      <aside id="detail" class="detail" aria-live="polite" hidden></aside>
+
+      <nav class="stepper" aria-label="의심 지점 이동">
+        <button type="button" id="prev" class="button-ghost">이전</button>
+        <span id="position"></span>
+        <button type="button" id="next" class="button-ghost">다음</button>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="footer">최종 판단은 담당자가 합니다</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

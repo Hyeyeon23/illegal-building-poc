@@ -7,6 +7,8 @@
 
 배포 주소: <https://illegal-building-poc.vercel.app> (`main`에 푸시하면 자동 배포)
 
+모바일 화면: <https://illegal-building-poc.vercel.app/mobile.html> (로컬은 <http://localhost:8000/mobile.html>)
+
 ## 로컬에서 확인하기 (Windows)
 
 프로젝트 폴더에서 실행한다. Python 3.11 이상이 필요하다.
