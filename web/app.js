@@ -84,6 +84,14 @@ function initMap(ledgerData) {
 const visibleSuspects = () =>
   state.suspects.filter((f) => state.filter === "all" || f.properties.type === state.filter);
 
+function scoreMeter(score) {
+  const fill = el("span", { className: "meter-fill" });
+  fill.style.width = `${score * 100}%`;
+  const meter = el("span", { className: "meter" }, [fill]);
+  meter.setAttribute("aria-hidden", "true");
+  return meter;
+}
+
 function renderList() {
   const items = visibleSuspects();
   $("#count").textContent = `${items.length}건`;
@@ -96,6 +104,7 @@ function renderList() {
       const row = el("button", { type: "button", className: "row" }, [
         el("span", { className: "row-id", textContent: p.id }),
         typeChip(p.type),
+        scoreMeter(p.score),
         el("span", { className: "row-score", textContent: p.score.toFixed(2), title: "점수" }),
       ]);
       row.dataset.id = p.id;
@@ -215,6 +224,9 @@ function select(id) {
 function bindFilters() {
   const buttons = document.querySelectorAll("[data-filter]");
   for (const button of buttons) {
+    const type = button.dataset.filter;
+    const total = state.suspects.filter((f) => type === "all" || f.properties.type === type).length;
+    button.append(el("span", { className: "chip-count", textContent: total }));
     button.addEventListener("click", () => {
       state.filter = button.dataset.filter;
       for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
