@@ -7,7 +7,7 @@ const TYPES = {
 
 const COLORS = { detected: "#f87171", ledger: "#60a5fa" };
 
-const state = { suspects: [], ledger: new Map(), filter: "all", selectedId: null };
+const state = { suspects: [], ledger: new Map(), filter: "all", query: "", selectedId: null };
 const layers = { ledger: new Map(), suspects: new Map() };
 let map;
 
@@ -81,8 +81,20 @@ function initMap(ledgerData) {
   map.fitBounds(all.getBounds(), { padding: [24, 24] });
 }
 
-const visibleSuspects = () =>
-  state.suspects.filter((f) => state.filter === "all" || f.properties.type === state.filter);
+// 검색 대상: ID, 유형, 대장 ID, 주소, 용도. 띄어 쓴 단어는 모두 들어 있어야 한다.
+function matchesQuery(feature) {
+  const p = feature.properties;
+  const ledger = state.ledger.get(p.ledger_id);
+  const text = [p.id, p.id.replace("-", ""), TYPES[p.type].label, p.ledger_id, ledger?.address, ledger?.use]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return state.query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+
+const ofType = (type) => (f) => type === "all" || f.properties.type === type;
+
+const visibleSuspects = () => state.suspects.filter((f) => ofType(state.filter)(f) && matchesQuery(f));
 
 function scoreMeter(score) {
   const fill = el("span", { className: "meter-fill" });
@@ -95,6 +107,10 @@ function scoreMeter(score) {
 function renderList() {
   const items = visibleSuspects();
   $("#count").textContent = `${items.length}건`;
+  const found = state.suspects.filter(matchesQuery);
+  for (const button of document.querySelectorAll("[data-filter]")) {
+    button.querySelector(".chip-count").textContent = found.filter(ofType(button.dataset.filter)).length;
+  }
   $("#message").hidden = items.length > 0;
   $("#message").textContent = "해당하는 의심 지점이 없어요.";
 
@@ -224,17 +240,38 @@ function select(id) {
 function bindFilters() {
   const buttons = document.querySelectorAll("[data-filter]");
   for (const button of buttons) {
-    const type = button.dataset.filter;
-    const total = state.suspects.filter((f) => type === "all" || f.properties.type === type).length;
-    button.append(el("span", { className: "chip-count", textContent: total }));
+    button.append(el("span", { className: "chip-count" }));
     button.addEventListener("click", () => {
       state.filter = button.dataset.filter;
       for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
-      renderList();
-      const stillVisible = visibleSuspects().some((f) => f.properties.id === state.selectedId);
-      if (!stillVisible) select(null);
+      applyFilters();
     });
   }
+}
+
+// 목록을 다시 그리고, 선택한 항목이 목록에서 빠지면 상세를 닫는다.
+function applyFilters() {
+  renderList();
+  const stillVisible = visibleSuspects().some((f) => f.properties.id === state.selectedId);
+  if (!stillVisible) select(null);
+}
+
+function bindSearch() {
+  const input = $("#search");
+  input.addEventListener("input", () => {
+    state.query = input.value.trim();
+    applyFilters();
+  });
+  // Enter를 누르면 첫 번째 결과를 연다.
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    const first = visibleSuspects()[0];
+    if (!state.query || !first) return;
+    input.blur();
+    select(first.properties.id);
+  });
+  // 새로고침 뒤 브라우저가 입력값을 되살린 경우
+  state.query = input.value.trim();
 }
 
 async function main() {
@@ -250,6 +287,7 @@ async function main() {
 
     initMap(ledgerData);
     bindFilters();
+    bindSearch();
     renderList();
   } catch (error) {
     console.error(error);
