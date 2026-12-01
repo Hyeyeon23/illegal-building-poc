@@ -36,6 +36,19 @@ py -m venv .venv
 - `preprocess.py`는 좌표계를 EPSG:5186으로 맞추고 PNU로 연결해 `data/processed/`에 저장하며, `docs/overlay_check.png`를 만든다.
 - 데이터 구성은 [docs/data_sources.md](docs/data_sources.md)를 본다.
 
+## 건물 추출 (모의)
+
+데이터 처리 다음에 실행한다.
+
+```powershell
+.venv\Scripts\python batch\extract.py
+.venv\Scripts\python batch\eval_extract.py
+```
+
+- 현재 예측기는 **모의**다. 정답 윤곽에 오류를 섞어 결과를 만들며, 실제 모델이 아니다.
+- 결과는 `data/processed/detected_buildings.geojson`, 평가는 `data/processed/eval_extract.json`에 저장한다.
+- 실제 영상의 라벨링 방법은 [docs/labeling.md](docs/labeling.md)를 본다.
+
 ## 폴더
 
 | 경로 | 내용 |

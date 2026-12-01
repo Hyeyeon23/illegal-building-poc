@@ -29,3 +29,20 @@ mock:
   image_jitter_m: 0.15      # 건물마다 추가로 흔드는 최대값 (m)
   image_date: "2026-04-15"  # 가짜 촬영일
   ledger_date: "2026-11-01" # 가짜 대장 기준일
+
+# 건물 윤곽 추출 (batch/extract.py)
+extract:
+  predictor: "mock"       # 실제 모델을 연결하기 전까지는 mock만 지원
+  tile_px: 512
+  overlap_px: 64
+  threshold: 0.35         # 이 확률 이상인 픽셀을 건물로 본다
+  min_area_m2: 20         # 이보다 작은 조각은 노이즈로 제거
+  simplify_m: 0.5         # 윤곽 단순화 허용 오차
+
+# 모의 예측에 섞는 오류 (batch/mock_predictor.py)
+mock_extract:
+  seed: 7
+  boundary_noise_m: 0.5   # 윤곽을 안팎으로 흔드는 최대값
+  missed_buildings: 1     # 놓치는 건물 수
+  false_positives: 2      # 건물이 없는 곳의 가짜 검출 수
+  noise_blobs: 40         # 작은 잡음 조각 수
