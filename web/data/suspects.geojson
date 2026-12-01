@@ -1,0 +1,436 @@
+{
+ "type": "FeatureCollection",
+ "mock": true,
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-001",
+    "score": 0.84,
+    "type": "expansion",
+    "detected_area": 569.8,
+    "ledger_area": 427.3,
+    "area_ratio": 1.333,
+    "ledger_id": "L-025"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0003815,
+       37.5810606
+      ],
+      [
+       127.0002526,
+       37.5810561
+      ],
+      [
+       127.0002499,
+       37.5811044
+      ],
+      [
+       126.9999795,
+       37.581095
+      ],
+      [
+       126.9999884,
+       37.5809341
+      ],
+      [
+       127.0003877,
+       37.5809481
+      ],
+      [
+       127.0003815,
+       37.5810606
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-002",
+    "score": 0.63,
+    "type": "new_building",
+    "detected_area": 250.3,
+    "ledger_area": null,
+    "area_ratio": null,
+    "ledger_id": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9993122,
+       37.5833961
+      ],
+      [
+       126.9993069,
+       37.5835507
+      ],
+      [
+       126.9991419,
+       37.5835471
+      ],
+      [
+       126.9991472,
+       37.5833925
+      ],
+      [
+       126.9993122,
+       37.5833961
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-003",
+    "score": 0.94,
+    "type": "expansion",
+    "detected_area": 918.1,
+    "ledger_area": 668.1,
+    "area_ratio": 1.374,
+    "ledger_id": "L-003"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.995909,
+       37.5810605
+      ],
+      [
+       126.9957417,
+       37.5810688
+      ],
+      [
+       126.9957469,
+       37.5811339
+      ],
+      [
+       126.9954341,
+       37.5811496
+      ],
+      [
+       126.995417,
+       37.5809326
+      ],
+      [
+       126.995897,
+       37.5809086
+      ],
+      [
+       126.995909,
+       37.5810605
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-004",
+    "score": 0.88,
+    "type": "expansion",
+    "detected_area": 468.9,
+    "ledger_area": 325.9,
+    "area_ratio": 1.439,
+    "ledger_id": "L-011"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9957701,
+       37.5816983
+      ],
+      [
+       126.9956605,
+       37.5816825
+      ],
+      [
+       126.9956479,
+       37.5817377
+      ],
+      [
+       126.995473,
+       37.5817126
+      ],
+      [
+       126.9955148,
+       37.5815286
+      ],
+      [
+       126.9957994,
+       37.5815695
+      ],
+      [
+       126.9957701,
+       37.5816983
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-005",
+    "score": 0.91,
+    "type": "new_building",
+    "detected_area": 413.9,
+    "ledger_area": null,
+    "area_ratio": null,
+    "ledger_id": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9965251,
+       37.5827343
+      ],
+      [
+       126.9965764,
+       37.5829624
+      ],
+      [
+       126.996397,
+       37.5829879
+      ],
+      [
+       126.9963457,
+       37.5827598
+      ],
+      [
+       126.9965251,
+       37.5827343
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-006",
+    "score": 0.88,
+    "type": "new_building",
+    "detected_area": 531.6,
+    "ledger_area": null,
+    "area_ratio": null,
+    "ledger_id": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9984167,
+       37.5827576
+      ],
+      [
+       126.9984352,
+       37.5829493
+      ],
+      [
+       126.998154,
+       37.5829664
+      ],
+      [
+       126.9981355,
+       37.5827748
+      ],
+      [
+       126.9984167,
+       37.5827576
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-007",
+    "score": 0.59,
+    "type": "expansion",
+    "detected_area": 517.5,
+    "ledger_area": 324.2,
+    "area_ratio": 1.596,
+    "ledger_id": "L-004"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9977803,
+       37.5823021
+      ],
+      [
+       126.9975404,
+       37.5822886
+      ],
+      [
+       126.9975373,
+       37.5823237
+      ],
+      [
+       126.9972556,
+       37.5823078
+      ],
+      [
+       126.997266,
+       37.5821909
+      ],
+      [
+       126.9977876,
+       37.5822203
+      ],
+      [
+       126.9977803,
+       37.5823021
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-008",
+    "score": 0.87,
+    "type": "expansion",
+    "detected_area": 810.1,
+    "ledger_area": 506.6,
+    "area_ratio": 1.599,
+    "ledger_id": "L-007"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9968544,
+       37.5810786
+      ],
+      [
+       126.9966054,
+       37.5810528
+      ],
+      [
+       126.9965968,
+       37.5811052
+      ],
+      [
+       126.9963058,
+       37.5810751
+      ],
+      [
+       126.9963344,
+       37.5809004
+      ],
+      [
+       126.9968744,
+       37.5809563
+      ],
+      [
+       126.9968544,
+       37.5810786
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-009",
+    "score": 0.51,
+    "type": "new_building",
+    "detected_area": 311.7,
+    "ledger_area": null,
+    "area_ratio": null,
+    "ledger_id": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9984478,
+       37.5809877
+      ],
+      [
+       126.9984124,
+       37.5811066
+      ],
+      [
+       126.9981593,
+       37.5810588
+      ],
+      [
+       126.9981948,
+       37.5809399
+      ],
+      [
+       126.9984478,
+       37.5809877
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "S-010",
+    "score": 0.91,
+    "type": "new_building",
+    "detected_area": 497.1,
+    "ledger_area": null,
+    "area_ratio": null,
+    "ledger_id": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       126.9957099,
+       37.582763
+      ],
+      [
+       126.9956404,
+       37.5829819
+      ],
+      [
+       126.9954227,
+       37.5829382
+      ],
+      [
+       126.9954921,
+       37.5827192
+      ],
+      [
+       126.9957099,
+       37.582763
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+demo_area:
+  name: "서울시 OO구 일부"
+  # [임시값] 약 500m x 500m. Step 2 시작 전에 실제 데모 지역으로 바꾼다.
+  # 순서: 최소 경도, 최소 위도, 최대 경도, 최대 위도 (EPSG:4326)
+  bbox: [126.9950, 37.5800, 127.0007, 37.5845]
+  bbox_is_placeholder: true
+
+crs:
+  processing: "EPSG:5186"   # 내부 처리 (면적·거리 단위: m)
+  web: "EPSG:4326"          # 웹 출력
+  bbox: "EPSG:4326"         # demo_area.bbox의 좌표계
+
+matching:
+  # 추출 면적 / 대장 면적이 이 값을 넘으면 무단 증축 의심(expansion)
+  AREA_RATIO_THRESHOLD: 1.2
+
+paths:
+  raw: "data/raw"
+  processed: "data/processed"
+  web_data: "web/data"
+  # API 키를 읽는 파일 경로 (키 값은 여기에 적지 않는다)
+  env_file: ".env"

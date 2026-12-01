@@ -1,0 +1,162 @@
+"""데모 지역 bbox 안에 가짜 대장 건물과 의심 지점을 만들어 web/data/에 저장한다.
+
+실행: python batch/make_mock.py
+"""
+
+import json
+import random
+from datetime import date, timedelta
+from pathlib import Path
+
+import shapely
+import yaml
+from pyproj import Transformer
+from shapely.affinity import rotate
+from shapely.geometry import box, mapping
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parent.parent
+SEED = 42
+N_LEDGER = 30
+N_NEW = 5
+N_EXPANSION = 5
+GRID_COLS, GRID_ROWS = 6, 7
+USES = ["단독주택", "다세대주택", "제1종근린생활시설", "제2종근린생활시설", "창고시설"]
+
+
+def inner_rect(bbox, to_proj, margin=10.0):
+    """경위도 bbox를 처리 좌표계로 옮긴 뒤, 그 안에 들어가는 직사각형을 구한다."""
+    w, s, e, n = bbox
+    sw, se = to_proj.transform(w, s), to_proj.transform(e, s)
+    nw, ne = to_proj.transform(w, n), to_proj.transform(e, n)
+    return (
+        max(sw[0], nw[0]) + margin,
+        max(sw[1], se[1]) + margin,
+        min(se[0], ne[0]) - margin,
+        min(nw[1], ne[1]) - margin,
+    )
+
+
+def feature(geom, props, to_web):
+    web_geom = orient(shapely.transform(geom, to_web.transform, interleaved=False), sign=1.0)
+    geometry = mapping(web_geom)
+    geometry["coordinates"] = [
+        [[round(x, 7), round(y, 7)] for x, y in ring] for ring in geometry["coordinates"]
+    ]
+    return {"type": "Feature", "properties": props, "geometry": geometry}
+
+
+def write_geojson(path, features):
+    # "mock": true 가 있으면 웹 화면에 '목업 데이터' 표시가 뜬다.
+    collection = {"type": "FeatureCollection", "mock": True, "features": features}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(collection, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def main():
+    config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+    threshold = config["matching"]["AREA_RATIO_THRESHOLD"]
+    proj_crs, web_crs = config["crs"]["processing"], config["crs"]["web"]
+    to_proj = Transformer.from_crs(config["crs"]["bbox"], proj_crs, always_xy=True)
+    to_web = Transformer.from_crs(proj_crs, web_crs, always_xy=True)
+    rng = random.Random(SEED)
+
+    x0, y0, x1, y1 = inner_rect(config["demo_area"]["bbox"], to_proj)
+    cell_w, cell_h = (x1 - x0) / GRID_COLS, (y1 - y0) / GRID_ROWS
+
+    # 격자 칸 하나에 건물 하나를 놓아 서로 겹치지 않게 한다.
+    cells = rng.sample(
+        [(c, r) for c in range(GRID_COLS) for r in range(GRID_ROWS)], N_LEDGER + N_NEW
+    )
+
+    def random_shape(cell):
+        c, r = cell
+        cx = x0 + (c + 0.5) * cell_w + rng.uniform(-2, 2)
+        cy = y0 + (r + 0.5) * cell_h + rng.uniform(-2, 2)
+        w, h = rng.uniform(14, 30), rng.uniform(12, 26)
+        return (cx, cy), w, h, rng.uniform(-15, 15)
+
+    expansion_idx = set(rng.sample(range(N_LEDGER), N_EXPANSION))
+    ledger_features, ledger_geoms, suspects = [], [], []
+
+    for i, cell in enumerate(cells[:N_LEDGER]):
+        (cx, cy), w, h, angle = random_shape(cell)
+        base = box(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+        footprint = rotate(base, angle, origin=(cx, cy))
+        ledger_geoms.append(footprint)
+        ledger_id = f"L-{i + 1:03d}"
+        floors = rng.randint(1, 4)
+        approved = date(1985, 1, 1) + timedelta(days=rng.randint(0, 14000))
+        ledger_features.append(
+            feature(
+                footprint,
+                {
+                    "id": ledger_id,
+                    "address": f"서울시 OO구 가상동 {rng.randint(1, 200)}-{rng.randint(1, 30)}",
+                    "gross_floor_area": round(footprint.area * floors, 1),
+                    "use": rng.choice(USES),
+                    "approval_date": approved.isoformat(),
+                },
+                to_web,
+            )
+        )
+
+        if i in expansion_idx:
+            # 오른쪽에 붙인 증축부를 합쳐 ㄱ자 모양을 만든다.
+            ratio = rng.uniform(threshold + 0.05, threshold + 0.4)
+            annex_h = h * 0.7
+            annex_w = (ratio - 1) * w * h / annex_h
+            annex = box(cx + w / 2, cy - h / 2, cx + w / 2 + annex_w, cy - h / 2 + annex_h)
+            detected = rotate(unary_union([base, annex]), angle, origin=(cx, cy))
+            ledger_area = round(footprint.area, 1)
+            detected_area = round(detected.area, 1)
+            suspects.append(
+                (
+                    detected.simplify(0.01),
+                    {
+                        "type": "expansion",
+                        "detected_area": detected_area,
+                        "ledger_area": ledger_area,
+                        "area_ratio": round(detected_area / ledger_area, 3),
+                        "ledger_id": ledger_id,
+                    },
+                )
+            )
+
+    for cell in cells[N_LEDGER:]:
+        (cx, cy), w, h, angle = random_shape(cell)
+        detected = rotate(box(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), angle, origin=(cx, cy))
+        assert not any(detected.intersects(g) for g in ledger_geoms)
+        suspects.append(
+            (
+                detected,
+                {
+                    "type": "new_building",
+                    "detected_area": round(detected.area, 1),
+                    "ledger_area": None,
+                    "area_ratio": None,
+                    "ledger_id": None,
+                },
+            )
+        )
+
+    # 점수는 목업용 임의 값이다. 실제 계산식은 Step 4에서 정한다.
+    rng.shuffle(suspects)
+    suspect_features = [
+        feature(
+            geom,
+            {"id": f"S-{i + 1:03d}", "score": round(rng.uniform(0.45, 0.98), 2), **props},
+            to_web,
+        )
+        for i, (geom, props) in enumerate(suspects)
+    ]
+
+    out = ROOT / config["paths"]["web_data"]
+    write_geojson(out / "ledger_buildings.geojson", ledger_features)
+    write_geojson(out / "suspects.geojson", suspect_features)
+    print(f"대장 건물 {len(ledger_features)}개, 의심 지점 {len(suspect_features)}개 -> {out}")
+
+
+if __name__ == "__main__":
+    main()
