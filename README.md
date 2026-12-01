@@ -16,7 +16,6 @@
 ```powershell
 py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python batch\make_mock.py
 .venv\Scripts\python -m http.server 8000 --directory web
 ```
 
@@ -27,29 +26,23 @@ py -m venv .venv
 
 ## 데이터 처리 (가짜 데이터)
 
-위의 가상환경을 만든 뒤 실행한다. API 키는 필요 없다.
+위의 가상환경을 만든 뒤 실행한다. API 키는 필요 없다. 한 번에 실행하면 `web/data/`까지 갱신된다.
 
 ```powershell
-.venv\Scripts\python batch\collect.py
-.venv\Scripts\python batch\preprocess.py
+.venv\Scripts\python batch\run_all.py
 ```
 
-- `collect.py`는 `data/raw/`에 가짜 영상과 건물·대장·지적 데이터를 만든다.
-- `preprocess.py`는 좌표계를 EPSG:5186으로 맞추고 PNU로 연결해 `data/processed/`에 저장하며, `docs/overlay_check.png`를 만든다.
-- 데이터 구성은 [docs/data_sources.md](docs/data_sources.md)를 본다.
+| 순서 | 스크립트 | 하는 일 |
+|---|---|---|
+| 1 | `collect.py` | `data/raw/`에 가짜 영상과 건물·대장·지적 데이터 생성 |
+| 2 | `preprocess.py` | 좌표계를 EPSG:5186으로 통일, PNU 연결, `docs/overlay_check.png` 생성 |
+| 3 | `extract.py` | 건물 윤곽 추출 (**모의**, 실제 모델 아님) |
+| 4 | `eval_extract.py` | 추출 결과의 IoU 평가 |
+| 5 | `match.py` | 대장과 비교해 의심 지점 생성, `web/data/`로 내보내기 |
 
-## 건물 추출 (모의)
-
-데이터 처리 다음에 실행한다.
-
-```powershell
-.venv\Scripts\python batch\extract.py
-.venv\Scripts\python batch\eval_extract.py
-```
-
-- 현재 예측기는 **모의**다. 정답 윤곽에 오류를 섞어 결과를 만들며, 실제 모델이 아니다.
-- 결과는 `data/processed/detected_buildings.geojson`, 평가는 `data/processed/eval_extract.json`에 저장한다.
-- 실제 영상의 라벨링 방법은 [docs/labeling.md](docs/labeling.md)를 본다.
+- 중간 결과와 보고서는 `data/processed/`에 저장한다.
+- `make_mock.py`는 화면 개발용 목업이다. 실행하면 위 결과를 덮어쓴다.
+- 문서: [데이터 구성](docs/data_sources.md), [대조와 점수](docs/matching.md), [라벨링 방법](docs/labeling.md)
 
 ## 폴더
 

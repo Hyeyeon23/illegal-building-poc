@@ -1,6 +1,8 @@
 """데모 지역 bbox 안에 가짜 대장 건물과 의심 지점을 만들어 web/data/에 저장한다.
 
 실행: python batch/make_mock.py
+
+주의: 실행하면 파이프라인(run_all.py) 결과를 목업으로 덮어쓴다. 화면 개발용이다.
 """
 
 import json
@@ -13,7 +15,6 @@ import yaml
 from pyproj import Transformer
 from shapely.affinity import rotate
 from shapely.geometry import box, mapping
-from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,18 +39,23 @@ def inner_rect(bbox, to_proj, margin=10.0):
     )
 
 
+def round_coordinates(value):
+    if isinstance(value[0], float):
+        return [round(value[0], 7), round(value[1], 7)]
+    return [round_coordinates(item) for item in value]
+
+
 def feature(geom, props, to_web):
-    web_geom = orient(shapely.transform(geom, to_web.transform, interleaved=False), sign=1.0)
-    geometry = mapping(web_geom)
-    geometry["coordinates"] = [
-        [[round(x, 7), round(y, 7)] for x, y in ring] for ring in geometry["coordinates"]
-    ]
+    """Polygon 또는 MultiPolygon을 경위도 GeoJSON Feature로 만든다."""
+    moved = shapely.transform(geom, to_web.transform, interleaved=False)
+    geometry = mapping(shapely.orient_polygons(moved, exterior_cw=False))
+    geometry["coordinates"] = round_coordinates(geometry["coordinates"])
     return {"type": "Feature", "properties": props, "geometry": geometry}
 
 
-def write_geojson(path, features):
+def write_geojson(path, features, mock=True):
     # "mock": true 가 있으면 웹 화면에 '목업 데이터' 표시가 뜬다.
-    collection = {"type": "FeatureCollection", "mock": True, "features": features}
+    collection = {"type": "FeatureCollection", "mock": mock, "features": features}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(collection, ensure_ascii=False, indent=1), encoding="utf-8")
 

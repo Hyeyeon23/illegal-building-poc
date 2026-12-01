@@ -13,6 +13,8 @@ crs:
 matching:
   # 추출 면적 / 대장 면적이 이 값을 넘으면 무단 증축 의심(expansion)
   AREA_RATIO_THRESHOLD: 1.2
+  buffer_m: 1.0       # 겹침 판단 때 대장 폴리곤을 넓히는 거리 (정합 오차 감안)
+  min_overlap: 0.1    # 추출 면적 중 이 비율 이상 겹치면 같은 건물로 본다
 
 paths:
   raw: "data/raw"
