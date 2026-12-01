@@ -54,12 +54,22 @@ def write_geojson(path, features):
     path.write_text(json.dumps(collection, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def main():
-    config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+def load_config():
+    return yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+
+
+def build_scenario(config):
+    """가짜 데이터의 건물 배치를 만든다. 웹 목업(이 파일)과 collect.py가 함께 쓴다.
+
+    좌표는 모두 처리 좌표계 기준이며, 시드가 고정되어 항상 같은 결과가 나온다.
+    - ledger: (대장 윤곽, 속성, 격자 칸)
+    - suspects: (추출 윤곽, 속성). 점수 포함
+    - actual: (실제로 서 있는 건물 윤곽, 대장 ID 또는 None, 격자 칸)
+    """
     threshold = config["matching"]["AREA_RATIO_THRESHOLD"]
-    proj_crs, web_crs = config["crs"]["processing"], config["crs"]["web"]
-    to_proj = Transformer.from_crs(config["crs"]["bbox"], proj_crs, always_xy=True)
-    to_web = Transformer.from_crs(proj_crs, web_crs, always_xy=True)
+    to_proj = Transformer.from_crs(
+        config["crs"]["bbox"], config["crs"]["processing"], always_xy=True
+    )
     rng = random.Random(SEED)
 
     x0, y0, x1, y1 = inner_rect(config["demo_area"]["bbox"], to_proj)
@@ -78,29 +88,24 @@ def main():
         return (cx, cy), w, h, rng.uniform(-15, 15)
 
     expansion_idx = set(rng.sample(range(N_LEDGER), N_EXPANSION))
-    ledger_features, ledger_geoms, suspects = [], [], []
+    ledger, suspects, actual = [], [], []
 
     for i, cell in enumerate(cells[:N_LEDGER]):
         (cx, cy), w, h, angle = random_shape(cell)
         base = box(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         footprint = rotate(base, angle, origin=(cx, cy))
-        ledger_geoms.append(footprint)
         ledger_id = f"L-{i + 1:03d}"
         floors = rng.randint(1, 4)
         approved = date(1985, 1, 1) + timedelta(days=rng.randint(0, 14000))
-        ledger_features.append(
-            feature(
-                footprint,
-                {
-                    "id": ledger_id,
-                    "address": f"서울시 OO구 가상동 {rng.randint(1, 200)}-{rng.randint(1, 30)}",
-                    "gross_floor_area": round(footprint.area * floors, 1),
-                    "use": rng.choice(USES),
-                    "approval_date": approved.isoformat(),
-                },
-                to_web,
-            )
-        )
+        props = {
+            "id": ledger_id,
+            "address": f"서울시 OO구 가상동 {rng.randint(1, 200)}-{rng.randint(1, 30)}",
+            "gross_floor_area": round(footprint.area * floors, 1),
+            "use": rng.choice(USES),
+            "approval_date": approved.isoformat(),
+        }
+        ledger.append((footprint, props, cell))
+        standing = footprint
 
         if i in expansion_idx:
             # 오른쪽에 붙인 증축부를 합쳐 ㄱ자 모양을 만든다.
@@ -109,6 +114,7 @@ def main():
             annex_w = (ratio - 1) * w * h / annex_h
             annex = box(cx + w / 2, cy - h / 2, cx + w / 2 + annex_w, cy - h / 2 + annex_h)
             detected = rotate(unary_union([base, annex]), angle, origin=(cx, cy))
+            standing = detected
             ledger_area = round(footprint.area, 1)
             detected_area = round(detected.area, 1)
             suspects.append(
@@ -123,11 +129,13 @@ def main():
                     },
                 )
             )
+        actual.append((standing, ledger_id, cell))
 
     for cell in cells[N_LEDGER:]:
         (cx, cy), w, h, angle = random_shape(cell)
         detected = rotate(box(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), angle, origin=(cx, cy))
-        assert not any(detected.intersects(g) for g in ledger_geoms)
+        assert not any(detected.intersects(g) for g, _, _ in ledger)
+        actual.append((detected, None, cell))
         suspects.append(
             (
                 detected,
@@ -143,14 +151,26 @@ def main():
 
     # 점수는 목업용 임의 값이다. 실제 계산식은 Step 4에서 정한다.
     rng.shuffle(suspects)
-    suspect_features = [
-        feature(
-            geom,
-            {"id": f"S-{i + 1:03d}", "score": round(rng.uniform(0.45, 0.98), 2), **props},
-            to_web,
-        )
+    scored = [
+        (geom, {"id": f"S-{i + 1:03d}", "score": round(rng.uniform(0.45, 0.98), 2), **props})
         for i, (geom, props) in enumerate(suspects)
     ]
+    return {
+        "ledger": ledger,
+        "suspects": scored,
+        "actual": actual,
+        "grid": (x0, y0, cell_w, cell_h),
+    }
+
+
+def main():
+    config = load_config()
+    to_web = Transformer.from_crs(
+        config["crs"]["processing"], config["crs"]["web"], always_xy=True
+    )
+    scenario = build_scenario(config)
+    ledger_features = [feature(g, p, to_web) for g, p, _ in scenario["ledger"]]
+    suspect_features = [feature(g, p, to_web) for g, p in scenario["suspects"]]
 
     out = ROOT / config["paths"]["web_data"]
     write_geojson(out / "ledger_buildings.geojson", ledger_features)

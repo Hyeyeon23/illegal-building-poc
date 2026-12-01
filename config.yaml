@@ -20,3 +20,12 @@ paths:
   web_data: "web/data"
   # API 키를 읽는 파일 경로 (키 값은 여기에 적지 않는다)
   env_file: ".env"
+
+# 가짜 원천 데이터 설정 (batch/collect.py)
+mock:
+  pixel_size_m: 0.25
+  # 건물 폴리곤과 영상 사이에 일부러 넣는 정합 오차 (동, 북 방향, m)
+  image_offset_m: [0.4, -0.3]
+  image_jitter_m: 0.15      # 건물마다 추가로 흔드는 최대값 (m)
+  image_date: "2026-04-15"  # 가짜 촬영일
+  ledger_date: "2026-11-01" # 가짜 대장 기준일
